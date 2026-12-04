@@ -2,6 +2,29 @@
 
 Find a patient, tap the pill and ask about their history out loud. ClinGraph answers by voice from the patient's reports and opens their knowledge graph with what the answer is about highlighted; click any highlighted item to see the report sentence it came from.
 
+![ClinGraph AI concept showing the clinical chat and knowledge graph](docs/ClinGraph-AI-Concept-v2-Chat.png)
+
+## Problem and approach
+
+Longitudinal reports make it difficult to reconstruct a patient's clinical history quickly and verify where an answer came from. ClinGraph combines a voice interface, evidence-bounded question answering, a patient timeline and an interactive knowledge graph. Every highlighted entity links back to the report sentence that supports it.
+
+```mermaid
+flowchart LR
+    A[Voice or typed question] --> B[FastAPI backend]
+    B --> C[Patient graph and recent context]
+    C --> D[Evidence-bounded LLM answer]
+    D --> E[Streaming text and speech]
+    D --> F[Highlighted graph nodes]
+    F --> G[Quoted report evidence]
+```
+
+## Demonstrated behavior
+
+- Suggested questions return immediately from scripted, reproducible demo paths.
+- Free-form answers stream one sentence at a time and name the graph nodes they support.
+- Warm ElevenLabs tests produced a one-line answer in about 0.5 seconds with `eleven_multilingual_v2`; `scribe_v3` transcribed all benchmark questions word for word.
+- The application remains usable through typed questions and text answers when voice services are not configured.
+
 > **Demo data.** For the demo the reports are taken as already uploaded (or connected from an external source), so there is no upload. The patients, the knowledge graph and the report excerpts are hardcoded in `frontend/src/demo/data.ts`. The record is the synthetic urology case in the five demo PDFs (Martin Keller, SYN-URO-001, January to March 2026: a 6 mm left ureteric stone, stented, then treated by ureteroscopy), and the pop-up quotes follow the PDFs' wording. Changing the case means changing that file only; keep its shapes and IDs.
 
 ## Run
@@ -59,6 +82,8 @@ Designed for a 16:9 laptop or projector (1440×900, 1920×1080; works from 1280 
 There is no upload or PDF parsing: the patients, graph and report excerpts are the demo data in `frontend/src/demo/data.ts`, and the four suggested questions keep scripted answers (`frontend/src/chat/script.ts`) if asked word for word. Every other question is answered by the LLM over the patient's graph (`backend/answers.py`), or gets a fallback answer when no model is configured.
 
 The `Graph` shape is defined in `frontend/src/graph/types.ts`; `frontend/src/api.ts` is the seam to the backend (`ask` sends whatever graph is shown, and the voice functions call `backend/`). Connecting real records means filling the same `Patient`, `Graph` and `ReportSource` shapes from a backend instead of the demo file.
+
+Future work includes secure clinical-data ingestion, automated PDF/report parsing, persistent patient stores, authentication and evaluation on approved de-identified records. The current repository is a synthetic demonstration and is not a medical device or a substitute for clinical judgment.
 
 ## Checks
 
